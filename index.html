@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Be My Valentine ❤️</title>
+
+  <style>
+    body {
+      margin: 0;
+      height: 100vh;
+      background: linear-gradient(135deg, #ffb6c1, #ffe4e1);
+      font-family: 'Segoe UI', sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow: hidden;
+    }
+
+    /* Floating hearts */
+    #hearts {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .heart {
+      position: absolute;
+      bottom: -20px;
+      font-size: 22px;
+      animation: floatUp 6s linear;
+      opacity: 0.8;
+    }
+
+    @keyframes floatUp {
+      to {
+        transform: translateY(-110vh) scale(1.5);
+        opacity: 0;
+      }
+    }
+
+    /* Card */
+    .container {
+      background: white;
+      padding: 40px 50px;
+      border-radius: 20px;
+      text-align: center;
+      box-shadow: 0 15px 30px rgba(0,0,0,0.2);
+      max-width: 500px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .buttons {
+      margin-top: 30px;
+      position: relative;
+      height: 80px;
+    }
+
+    button {
+      padding: 15px 30px;
+      font-size: 18px;
+      border-radius: 30px;
+      border: none;
+      cursor: pointer;
+    }
+
+    #yesBtn {
+      background: #ff4d6d;
+      color: white;
+    }
+
+    #noBtn {
+      background: #ddd;
+      position: absolute;
+      left: 150px;
+      transition: 0.15s ease;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    img {
+      width: 260px;
+      border-radius: 15px;
+      margin: 20px 0;
+    }
+
+    /* Typing cursor */
+    .cursor {
+      display: inline-block;
+      animation: blink 1s infinite;
+    }
+
+    @keyframes blink {
+      50% { opacity: 0; }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- Floating hearts -->
+  <div id="hearts"></div>
+
+  <!-- Question screen -->
+  <div class="container" id="questionBox">
+    <h1>Shivani,</h1>
+    <h2>Will you be my Valentine? 💖</h2>
+
+    <div class="buttons">
+      <button id="yesBtn">YES ❤️</button>
+      <button id="noBtn">NO 🙈</button>
+    </div>
+  </div>
+
+  <!-- YES screen -->
+  <div class="container hidden" id="yesBox">
+    <h1>💖 YAY!!! 💖</h1>
+    <p id="typingText"></p><span class="cursor">|</span>
+
+    <img src="https://media.giphy.com/media/26FLdmIp6wJr91JAI/giphy.gif">
+
+    <h3>I love you ❤️</h3>
+  </div>
+
+  <!-- 🎵 Background Music -->
+  <audio id="bgMusic" loop>
+    <source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3" type="audio/mpeg">
+  </audio>
+
+  <script>
+    const noBtn = document.getElementById("noBtn");
+    const yesBtn = document.getElementById("yesBtn");
+    const questionBox = document.getElementById("questionBox");
+    const yesBox = document.getElementById("yesBox");
+    const heartsContainer = document.getElementById("hearts");
+    const typingText = document.getElementById("typingText");
+    const bgMusic = document.getElementById("bgMusic");
+
+    /* 📳 NO button escape + vibration */
+    function moveNoButton() {
+      const x = Math.random() * 300;
+      const y = Math.random() * 100;
+      noBtn.style.left = x + "px";
+      noBtn.style.top = y + "px";
+
+      if (navigator.vibrate) {
+        navigator.vibrate([50, 30, 50]);
+      }
+    }
+
+    noBtn.addEventListener("mouseover", moveNoButton);
+    noBtn.addEventListener("touchstart", moveNoButton);
+
+    /* 💖 YES button */
+    yesBtn.addEventListener("click", () => {
+      questionBox.classList.add("hidden");
+      yesBox.classList.remove("hidden");
+      startTyping();
+      heartExplosion();
+
+      // 🎵 Play music after user interaction (allowed)
+      bgMusic.play();
+    });
+
+    /* Floating background hearts */
+    function createHeart() {
+      const heart = document.createElement("div");
+      heart.classList.add("heart");
+      heart.innerHTML = "❤️";
+      heart.style.left = Math.random() * 100 + "vw";
+      heart.style.animationDuration = (Math.random() * 3 + 3) + "s";
+      heartsContainer.appendChild(heart);
+      setTimeout(() => heart.remove(), 6000);
+    }
+    setInterval(createHeart, 300);
+
+    /* 💥 Heart explosion */
+    function heartExplosion() {
+      for (let i = 0; i < 30; i++) {
+        const heart = document.createElement("div");
+        heart.innerHTML = "💖";
+        heart.style.position = "fixed";
+        heart.style.left = "50%";
+        heart.style.top = "50%";
+        heart.style.fontSize = "24px";
+        heart.style.zIndex = 5;
+        heart.style.transition = "1s ease-out";
+        document.body.appendChild(heart);
+
+        const x = (Math.random() - 0.5) * 600;
+        const y = (Math.random() - 0.5) * 600;
+
+        setTimeout(() => {
+          heart.style.transform = `translate(${x}px, ${y}px) scale(1.5)`;
+          heart.style.opacity = 0;
+        }, 10);
+
+        setTimeout(() => heart.remove(), 1000);
+      }
+    }
+
+    /* ⌨️ Typing animation */
+    const message = "Best decision ever 😘";
+    let index = 0;
+
+    function startTyping() {
+      typingText.innerHTML = "";
+      index = 0;
+      const interval = setInterval(() => {
+        typingText.innerHTML += message[index];
+        index++;
+        if (index === message.length) clearInterval(interval);
+      }, 80);
+    }
+  </script>
+
+</body>
+</html>
